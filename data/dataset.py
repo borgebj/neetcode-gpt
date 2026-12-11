@@ -3,7 +3,6 @@ from typing import List, Tuple
 
 class Solution:
     def batch_loader(self, raw_dataset: str, context_length: int, batch_size: int) -> Tuple[List[List[str]], List[List[str]]]:
-        torch.manual_seed(0)
         
         # splits into tokens "the cat was" -> [the, cat, was]
         tokens = raw_dataset.split(" ")

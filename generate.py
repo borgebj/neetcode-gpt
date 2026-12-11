@@ -1,18 +1,19 @@
+
 import torch
 import torch.nn as nn
 from torchtyping import TensorType
 
 class Solution:
+    @torch.no_grad()
     def generate(self, model, new_chars: int, context: TensorType[int], context_length: int, int_to_char: dict) -> str:
-        generator = torch.manual_seed(0)
-        initial_state = generator.get_state()
+        generator = torch.Generator(device=context.device)
+        generator.manual_seed(0)
 
         result = []
 
         for i in range(new_chars):
-            generator.set_state(initial_state)
 
-            # limit context to 'conext_length'
+            # limit context to 'context_length'
             context = context[:, -context_length:]
 
             # forward pass

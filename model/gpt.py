@@ -6,7 +6,6 @@ class GPT(nn.Module):
 
     def __init__(self, vocab_size: int, context_length: int, model_dim: int, num_blocks: int, num_heads: int):
         super().__init__()
-        torch.manual_seed(0)
         
         # converts token IDs int vectors 
         self.embedding = nn.Embedding(vocab_size, model_dim)
@@ -28,13 +27,12 @@ class GPT(nn.Module):
 
 
     def forward(self, context: TensorType[int]) -> TensorType[float]:
-        torch.manual_seed(0)
 
         # Embed tokens and add positional information
         # context:  (batch_size, sequence length)
         # x:        (batch_size, sequence_length, model_dim)
         x = self.embedding(context)                     # token [0] -> embedding [-0.9, 0.5, 0.2, -0.1]
-        positions = torch.arange(context.shape[1])      # positions = [0, 1, 2, 3, ...]
+        positions = torch.arange(context.shape[1], device=context.device)      # positions = [0, 1, 2, 3, ...]
         x = x + self.position(positions)
 
         # pass through every transformer block in sequence
@@ -45,7 +43,7 @@ class GPT(nn.Module):
         x = self.vocab_projection(x)
 
         # returns raw scores, not probabilities
-        return torch.round(x, decimals=4)
+        return x
 
 
     # Do NOT modify the code below this line
@@ -56,7 +54,6 @@ class GPT(nn.Module):
             class SingleHeadAttention(nn.Module):
                 def __init__(self, model_dim: int, head_size: int):
                     super().__init__()
-                    torch.manual_seed(0)
 
                     # learns separate projections for keys, queries, values
                     self.key_gen = nn.Linear(model_dim, head_size, bias=False)
@@ -74,7 +71,7 @@ class GPT(nn.Module):
                     scores = scores / (attention_dim ** 0.5)
 
                     # mask future positions so tokens cannot attend to the future
-                    lower_triangular = torch.tril(torch.ones(context_length, context_length))
+                    lower_triangular = torch.tril(torch.ones(context_length, context_length, device=embedded.device))
                     mask = lower_triangular == 0
                     scores = scores.masked_fill(mask, float('-inf'))
 
@@ -85,7 +82,6 @@ class GPT(nn.Module):
                 
             def __init__(self, model_dim: int, num_heads: int):
                 super().__init__()
-                torch.manual_seed(0)
 
                 # create independent attention heads
                 self.att_heads = nn.ModuleList()
@@ -113,7 +109,6 @@ class GPT(nn.Module):
 
             def __init__(self, model_dim: int):
                 super().__init__()
-                torch.manual_seed(0)
 
                 # expand the feature dimension, apply a nonlinearity, then reduce it
                 self.up_projection = nn.Linear(model_dim, model_dim * 4)
@@ -122,14 +117,12 @@ class GPT(nn.Module):
                 self.dropout = nn.Dropout(0.2) # using p = 0.2
             
             def forward(self, x: TensorType[float]) -> TensorType[float]:
-                torch.manual_seed(0)
 
                 # processes each token representation independently
                 return self.dropout(self.down_projection(self.relu(self.up_projection(x))))
 
         def __init__(self, model_dim: int, num_heads: int):
             super().__init__()
-            torch.manual_seed(0)
 
             self.attention = self.MultiHeadedSelfAttention(model_dim, num_heads)
             self.linear_network = self.VanillaNeuralNetwork(model_dim)
@@ -139,7 +132,6 @@ class GPT(nn.Module):
             self.second_norm = nn.LayerNorm(model_dim)
 
         def forward(self, embedded: TensorType[float]) -> TensorType[float]:
-            torch.manual_seed(0)
 
             # residual connection: preserve the input while adding attention output
             embedded = embedded + self.attention(self.first_norm(embedded)) # skip connection

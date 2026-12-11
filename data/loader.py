@@ -7,7 +7,6 @@ class Solution:
         # data: 1D tensor of encoded text (integer token IDs)
         # context_length: number of tokens in each training example
         # batch_size: number of examples per batch
-        torch.manual_seed(0)
 
         # 'batch_size' random starting indices for each batch
         start = torch.randint(len(data) - context_length, (batch_size,))

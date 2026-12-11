@@ -11,7 +11,6 @@ class Solution:
         # xavier (Glorot) initialization:
         # - keeps activation variance stable across layers
         # - comminly used with sigmoid/tanh activatiins
-        torch.manual_seed(0)
 
         std = (2 / (fan_in + fan_out)) ** 0.5
         weights = torch.randn(fan_out, fan_in) * std
@@ -23,7 +22,6 @@ class Solution:
         # Kaiming (He) initialization:
         # - designed for ReLU networks
         # - helps activation variance stable through the layers
-        torch.manual_seed(0)
 
         std = (2 / fan_in) ** 0.5
         weights = torch.randn(fan_out, fan_in) * std
@@ -32,7 +30,6 @@ class Solution:
 
 
     def check_activations(self, num_layers: int, input_dim: int, hidden_dim: int, init_type: str) -> List[float]:
-        torch.manual_seed(0)
 
         dims = [input_dim] + ([hidden_dim] * num_layers)
 

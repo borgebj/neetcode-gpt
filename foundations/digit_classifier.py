@@ -5,7 +5,6 @@ from torchtyping import TensorType
 class Solution(nn.Module):
     def __init__(self):
         super().__init__()
-        torch.manual_seed(0)
         # Architecture: Linear(784, 512) -> ReLU -> Dropout(0.2) -> Linear(512, 10) -> Sigmoid
 
         # hidden 1: 784 input -> 512 neurons
@@ -24,7 +23,6 @@ class Solution(nn.Module):
 
 
     def forward(self, images: TensorType[float]) -> TensorType[float]:
-        torch.manual_seed(0)
 
         # layer 1 forward + activation
         x = self.layer1(images)

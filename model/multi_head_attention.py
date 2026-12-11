@@ -6,7 +6,6 @@ class MultiHeadedSelfAttention(nn.Module):
 
     def __init__(self, embedding_dim: int, attention_dim: int, num_heads: int):
         super().__init__()
-        torch.manual_seed(0)
         # embedding_dim:  n-dimensions / features each embedding have
         # attention_dim:  output feature size from attention layer
         
@@ -41,7 +40,6 @@ class MultiHeadedSelfAttention(nn.Module):
     class SingleHeadAttention(nn.Module):
         def __init__(self, embedding_dim: int, attention_dim: int):
             super().__init__()
-            torch.manual_seed(0)
             self.key_gen = nn.Linear(embedding_dim, attention_dim, bias=False)
             self.query_gen = nn.Linear(embedding_dim, attention_dim, bias=False)
             self.value_gen = nn.Linear(embedding_dim, attention_dim, bias=False)

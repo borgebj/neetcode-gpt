@@ -6,7 +6,6 @@ class SingleHeadAttention(nn.Module):
 
     def __init__(self, embedding_dim: int, attention_dim: int):
         super().__init__()
-        torch.manual_seed(0)
         # embedding_dim:  n-dimensions / features each embedding have
         # attention_dim:  output feature size from attention layer
 
